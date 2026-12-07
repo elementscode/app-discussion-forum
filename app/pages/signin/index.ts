@@ -1,4 +1,4 @@
-import { Request, Response, redirect, session, sql } from "@elements/app";
+import { Request, Response, redirect, session, db } from "@elements/app";
 import { loadChrome } from "#app/shared/services/forum";
 import html, { DemoLogin } from "./template";
 
@@ -20,7 +20,7 @@ export default function route(req: Request, res: Response) {
   }
 
   // The seeded accounts, so a visitor can sign in without signing up.
-  let demos = sql<DemoLogin>(`
+  let demos = db.query<DemoLogin>`
     select u.id, u.handle, u.email, u.displayName,
            case when a.id is null then null else '/media/' || a.id || '/' || a.hash end as avatar,
            u.role = 'moderator' as isModerator
@@ -28,7 +28,7 @@ export default function route(req: Request, res: Response) {
       left join uploads a on a.id = u.avatarId
      where u.email like '%@threadmoor.test'
      order by u.role desc, u.createdAt
-  `).all();
+  `.all();
 
   return new html({ chrome: loadChrome(), demos, next });
 }

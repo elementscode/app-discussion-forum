@@ -1,4 +1,4 @@
-import { sql, session, File, ValidationError } from "@elements/app";
+import { session, File, ValidationError, db } from "@elements/app";
 import { uuidOrThrow } from "#app/shared/services/forum";
 
 // Types this forum stores and serves inline. Anything else is refused on the
@@ -25,9 +25,7 @@ export function mediaUrl(m: { id: string; hash: string }): string {
 export function readMedia(id: string): MediaBytes {
   uuidOrThrow(id, "image");
 
-  return sql<MediaBytes>(
-    `select id, name, contentType, hash, data from uploads where id = ${id}`,
-  ).firstOrThrow("image not found");
+  return db.query<MediaBytes>`select id, name, contentType, hash, data from uploads where id = ${id}`.firstOrThrow("image not found");
 }
 
 export function storeImage(file: File): Media {
@@ -39,11 +37,11 @@ export function storeImage(file: File): Media {
     throw new ValidationError(`${file.name} is over 4 MB`);
   }
 
-  return sql<Media>(`
+  return db.query<Media>`
     insert into uploads (userId, name, contentType, size, data)
          values (${session.getOrThrow("userId")}, ${file.name}, ${file.contentType}, ${file.size}, ${file.data})
       returning id, name, contentType, hash
-  `).firstOrThrow();
+  `.firstOrThrow();
 }
 
 /**

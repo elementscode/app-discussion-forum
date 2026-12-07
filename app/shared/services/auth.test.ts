@@ -1,13 +1,13 @@
-import { test, assert, equal, session, sql, AuthError, ValidationError } from "@elements/app";
+import { test, assert, equal, session, AuthError, ValidationError, db } from "@elements/app";
 import { signin, signup } from "./auth";
 
 test("auth", () => {
   test("signup creates a member and signs them in", () => {
     signup({ handle: "New.Joiner", email: "Joiner@Example.com", password: "longenough" });
 
-    let user = sql<{ handle: string; email: string; role: string }>(`
+    let user = db.query<{ handle: string; email: string; role: string }>`
       select handle, email, role from users where handle = 'new.joiner'
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     equal(user.email, "joiner@example.com");
     equal(user.role, "member");

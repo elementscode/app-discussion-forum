@@ -1,4 +1,4 @@
-import { test, assert, equal, sql } from "@elements/app";
+import { test, assert, equal, db } from "@elements/app";
 import { makeUser, makeTopic, signInAs } from "#app/shared/services/fixtures";
 import { saveProfile, unfollow, MAX_BIO } from "./template";
 import route from "./index";
@@ -10,9 +10,9 @@ test("settings", () => {
 
     saveProfile({ displayName: "  Ann Turner ", location: " Leeds ", bio: " Bowls. " });
 
-    let row = sql<{ displayName: string; location: string; bio: string }>(`
+    let row = db.query<{ displayName: string; location: string; bio: string }>`
       select displayName, location, bio from users where id = ${ann}
-    `).firstOrThrow();
+    `.firstOrThrow();
 
     equal(row, { displayName: "Ann Turner", location: "Leeds", bio: "Bowls." });
   });
@@ -34,14 +34,14 @@ test("settings", () => {
   test("lists followed topics and unfollows", () => {
     let ann = makeUser("ann");
     let { topicId } = makeTopic(ann, "tools", "Saw sharpening");
-    sql(`insert into follows (topicId, userId) values (${topicId}, ${ann})`);
+    db.query`insert into follows (topicId, userId) values (${topicId}, ${ann})`;
     signInAs(ann);
 
     let html = (route({ params: {}, query: {} } as any, {} as any) as any).toHtml();
     assert(html.includes("Saw sharpening"));
 
     unfollow(topicId);
-    assert(sql(`select 1 from follows where userId = ${ann}`).empty());
+    assert(db.query`select 1 from follows where userId = ${ann}`.empty());
   });
 
   test("with no follows the list shows its empty state", () => {

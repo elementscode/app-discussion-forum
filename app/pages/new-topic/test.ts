@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, ValidationError } from "@elements/app";
+import { test, assert, equal, ValidationError, db } from "@elements/app";
 import { makeUser, signInAs, categoryId } from "#app/shared/services/fixtures";
 import { createTopic } from "./template";
 
@@ -9,16 +9,16 @@ test("new-topic", () => {
 
     let id = createTopic({ categoryId: categoryId("finishing"), title: "  Shellac   over oil? ", body: "Can I put **shellac** over Danish oil?" });
 
-    let topic = sql<{ title: string; excerpt: string; unanswered: boolean }>(`select title, excerpt, unanswered from topics where id = ${id}`).firstOrThrow();
+    let topic = db.query<{ title: string; excerpt: string; unanswered: boolean }>`select title, excerpt, unanswered from topics where id = ${id}`.firstOrThrow();
     equal(topic.title, "Shellac over oil?");
     equal(topic.excerpt, "Can I put shellac over Danish oil?");
     equal(topic.unanswered, true);
 
-    let first = sql<{ isFirst: boolean }>(`select isFirst from posts where topicId = ${id}`).all();
+    let first = db.query<{ isFirst: boolean }>`select isFirst from posts where topicId = ${id}`.all();
     equal(first.length, 1);
     equal(first[0].isFirst, true);
 
-    assert(!sql(`select 1 from follows where topicId = ${id} and userId = ${ann}`).empty(), "author follows");
+    assert(!db.query`select 1 from follows where topicId = ${id} and userId = ${ann}`.empty(), "author follows");
   });
 
   test("validates title and body", () => {

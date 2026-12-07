@@ -1,4 +1,4 @@
-import { sql, session, NotFoundError } from "@elements/app";
+import { session, NotFoundError, db } from "@elements/app";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -36,21 +36,21 @@ export interface Chrome {
 }
 
 export function listCategories(): Category[] {
-  return sql<Category>(`
+  return db.query<Category>`
     select c.id, c.slug, c.name, c.description, c.hue, c.allowsSolutions,
            (select count(*)::int from topics t where t.categoryId = c.id) as topicCount
       from categories c
      order by c.position
-  `).all();
+  `.all();
 }
 
 export function findCategory(slug: string): Category {
-  return sql<Category>(`
+  return db.query<Category>`
     select c.id, c.slug, c.name, c.description, c.hue, c.allowsSolutions,
            (select count(*)::int from topics t where t.categoryId = c.id) as topicCount
       from categories c
      where c.slug = ${slug}
-  `).firstOrThrow("no such category");
+  `.firstOrThrow("no such category");
 }
 
 export function currentMember(): Me | null {
@@ -60,14 +60,14 @@ export function currentMember(): Me | null {
     return null;
   }
 
-  let me = sql<Me>(`
+  let me = db.query<Me>`
     select u.id, u.handle, u.displayName,
            case when a.id is null then null else '/media/' || a.id || '/' || a.hash end as avatar,
            u.role = 'moderator' as isModerator
       from users u
       left join uploads a on a.id = u.avatarId
      where u.id = ${userId}
-  `).first();
+  `.first();
 
   return me ?? null;
 }

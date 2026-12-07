@@ -1,4 +1,4 @@
-import { LiveTable, ForbiddenError, sql } from "@elements/app";
+import { LiveTable, ForbiddenError, sql, db } from "@elements/app";
 
 export interface TopicRow {
   id: string;
@@ -21,7 +21,7 @@ export interface TopicRow {
   categoryHue: number;
 }
 
-const COLUMNS = sql.raw(`
+const COLUMNS = sql`
   t.id, t.categoryId, t.unanswered, t.title, t.excerpt, t.pinned, t.locked,
   t.solutionPostId is not null as solved,
   t.replyCount, t.likeCount, t.createdAt, t.lastPostAt,
@@ -29,15 +29,15 @@ const COLUMNS = sql.raw(`
   case when a.id is null then null else '/media/' || a.id || '/' || a.hash end as authorAvatar,
   lu.handle as lastHandle,
   c.slug as categorySlug, c.name as categoryName, c.hue as categoryHue
-`);
+`;
 
-const JOINS = sql.raw(`
+const JOINS = sql`
   topics t
   join users u on u.id = t.userId
   join categories c on c.id = t.categoryId
   left join users lu on lu.id = t.lastPostUserId
   left join uploads a on a.id = u.avatarId
-`);
+`;
 
 /**
  * Every topic list. Opened whole for the front page, on `categoryId` for a
@@ -47,15 +47,13 @@ const JOINS = sql.raw(`
  * trigger is what makes a new topic or a fresh reply reach an open list.
  */
 export let topics: LiveTable<TopicRow> = new LiveTable<TopicRow>({
-  select: (p, w) => sql<TopicRow>(`
+  select: (p) => sql`
     select ${COLUMNS}
       from ${JOINS}
      where (${p.categoryId ?? null}::uuid is null or t.categoryId = ${p.categoryId ?? null}::uuid)
        and (${p.unanswered ?? null}::boolean is null or t.unanswered = ${p.unanswered ?? null}::boolean)
        and (${p.pinned ?? null}::boolean is null or t.pinned = ${p.pinned ?? null}::boolean)
-       and ${w.keyset("t")}
-     order by ${w.order("t")} ${w.page()}
-  `),
+  `,
 
   insert: () => {
     throw new ForbiddenError();
@@ -74,22 +72,22 @@ export const TOPIC_PAGE = 25;
 
 /** Topics started in the last thirty days, by likes then replies. */
 export function topThisMonth(categoryId: string | null): TopicRow[] {
-  return sql<TopicRow>(`
+  return db.query<TopicRow>`
     select ${COLUMNS}
       from ${JOINS}
      where t.createdAt > now() - interval '30 days'
        and (${categoryId}::uuid is null or t.categoryId = ${categoryId}::uuid)
      order by t.likeCount desc, t.replyCount desc, t.lastPostAt desc
      limit 30
-  `).all();
+  `.all();
 }
 
 export function topicsByUser(userId: string): TopicRow[] {
-  return sql<TopicRow>(`
+  return db.query<TopicRow>`
     select ${COLUMNS}
       from ${JOINS}
      where t.userId = ${userId}
      order by t.lastPostAt desc
      limit 20
-  `).all();
+  `.all();
 }

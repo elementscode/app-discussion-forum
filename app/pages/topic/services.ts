@@ -1,11 +1,11 @@
 import {
   LiveTable,
   sql,
-  tx,
   session,
   AuthError,
   ForbiddenError,
   ValidationError,
+  db,
 } from "@elements/app";
 import { isModerator, isModeratorOrThrow } from "#app/shared/services/auth";
 import { plainText } from "#app/shared/services/markdown";
@@ -66,7 +66,7 @@ export interface SolutionSummary {
 
 // A hidden post's body never leaves the database: every reader, moderators
 // included, gets the placeholder, and unhiding brings the text back.
-const POST_COLUMNS = sql.raw(`
+const POST_COLUMNS = sql`
   p.id, p.topicId, p.userId,
   case when p.hidden then '' else p.body end as body,
   p.isFirst, p.isSolution, p.hidden, p.createdAt, p.quotePostId,
@@ -78,22 +78,22 @@ const POST_COLUMNS = sql.raw(`
   case when q.hidden then null
        else left(regexp_replace(regexp_replace(q.body, '!\\[[^\\]]*\\]\\([^)]*\\)', '', 'g'), '[*_#>' || chr(96) || ']', '', 'g'), 400)
   end as quoteExcerpt
-`);
+`;
 
-const POST_JOINS = sql.raw(`
+const POST_JOINS = sql`
   posts p
   join users u on u.id = p.userId
   left join uploads a on a.id = u.avatarId
   left join posts q on q.id = p.quotePostId
   left join users qu on qu.id = q.userId
-`);
+`;
 
 function readPost(id: string): PostRow {
-  let row = sql<PostRow>(`
+  let row = db.query<PostRow>`
     select ${POST_COLUMNS}
       from ${POST_JOINS}
      where p.id = ${id}
-  `).firstOrThrow("post not found");
+  `.firstOrThrow("post not found");
 
   return row;
 }
@@ -106,20 +106,20 @@ interface TopicState {
 }
 
 function topicState(topicId: string): TopicState {
-  return sql<TopicState>(`
+  return db.query<TopicState>`
     select t.id, t.userId, t.locked, c.allowsSolutions
       from topics t
       join categories c on c.id = t.categoryId
      where t.id = ${topicId}
-  `).firstOrThrow("topic not found");
+  `.firstOrThrow("topic not found");
 }
 
 export function follow(topicId: string, userId: string) {
-  sql(`
+  db.query`
     insert into follows (topicId, userId)
          values (${topicId}, ${userId})
     on conflict (topicId, userId) do nothing
-  `);
+  `;
 }
 
 /**
@@ -129,13 +129,11 @@ export function follow(topicId: string, userId: string) {
  * side effects (the previous solution clearing) to the table's channel.
  */
 export let posts: LiveTable<PostRow> = new LiveTable<PostRow>({
-  select: ({ topicId }, w) => sql<PostRow>(`
+  select: ({ topicId }) => sql`
     select ${POST_COLUMNS}
       from ${POST_JOINS}
      where p.topicId = ${topicId}
-       and ${w.keyset("p")}
-     order by ${w.order("p")} ${w.page()}
-  `),
+  `,
 
   insert: (item) => {
     session.isLoggedInOrThrow();
@@ -158,15 +156,15 @@ export let posts: LiveTable<PostRow> = new LiveTable<PostRow>({
 
     let quote = item.quotePostId ?? null;
 
-    if (quote && sql(`select 1 from posts where id = ${quote} and topicId = ${topic.id}`).empty()) {
+    if (quote && db.query`select 1 from posts where id = ${quote} and topicId = ${topic.id}`.empty()) {
       quote = null;
     }
 
-    tx(() => {
-      sql(`
+    db.tx(() => {
+      db.query`
         insert into posts (id, topicId, userId, body, quotePostId)
              values (${item.id}, ${topic.id}, ${userId}, ${body}, ${quote})
-      `);
+      `;
 
       follow(topic.id, userId);
     });
@@ -177,13 +175,13 @@ export let posts: LiveTable<PostRow> = new LiveTable<PostRow>({
   update: (item) => {
     session.isLoggedInOrThrow();
 
-    let current = sql<{ hidden: boolean; isSolution: boolean; isFirst: boolean }>(`
+    let current = db.query<{ hidden: boolean; isSolution: boolean; isFirst: boolean }>`
       select hidden, isSolution, isFirst from posts where id = ${item.id} and topicId = ${item.topicId}
-    `).firstOrThrow("post not found");
+    `.firstOrThrow("post not found");
 
     if (item.hidden !== current.hidden) {
       isModeratorOrThrow();
-      sql(`update posts set hidden = ${item.hidden} where id = ${item.id}`);
+      db.query`update posts set hidden = ${item.hidden} where id = ${item.id}`;
     }
 
     if (item.isSolution !== current.isSolution) {
@@ -213,14 +211,14 @@ function markSolution(topicId: string, postId: string, on: boolean, isFirst: boo
     throw new ForbiddenError("only the person who asked can pick the solution");
   }
 
-  tx(() => {
+  db.tx(() => {
     if (on) {
-      sql(`update posts set isSolution = false where topicId = ${topicId} and isSolution and id <> ${postId}`);
-      sql(`update posts set isSolution = true where id = ${postId}`);
-      sql(`update topics set solutionPostId = ${postId} where id = ${topicId}`);
+      db.query`update posts set isSolution = false where topicId = ${topicId} and isSolution and id <> ${postId}`;
+      db.query`update posts set isSolution = true where id = ${postId}`;
+      db.query`update topics set solutionPostId = ${postId} where id = ${topicId}`;
     } else {
-      sql(`update posts set isSolution = false where id = ${postId}`);
-      sql(`update topics set solutionPostId = null where id = ${topicId} and solutionPostId = ${postId}`);
+      db.query`update posts set isSolution = false where id = ${postId}`;
+      db.query`update topics set solutionPostId = null where id = ${topicId} and solutionPostId = ${postId}`;
     }
   });
 }
@@ -230,9 +228,9 @@ export let postLikes: LiveTable<PostLike> = new LiveTable<PostLike>({
     session.isLoggedInOrThrow();
 
     let userId = session.getOrThrow("userId");
-    let author = sql<{ userId: string }>(`
+    let author = db.query<{ userId: string }>`
       select userId from posts where id = ${item.postId} and topicId = ${item.topicId}
-    `).firstOrThrow("post not found");
+    `.firstOrThrow("post not found");
 
     if (author.userId === userId) {
       throw new ValidationError("you can't like your own post");
@@ -259,7 +257,7 @@ export let postLikes: LiveTable<PostLike> = new LiveTable<PostLike>({
 export function readTopic(id: string): TopicDetail {
   uuidOrThrow(id, "topic");
 
-  return sql<TopicDetail>(`
+  return db.query<TopicDetail>`
     select t.id, t.title, t.userId, u.handle as authorHandle,
            t.categoryId, c.slug as categorySlug, c.name as categoryName, c.hue as categoryHue,
            c.allowsSolutions, t.pinned, t.locked, t.replyCount, t.likeCount, t.createdAt,
@@ -268,7 +266,7 @@ export function readTopic(id: string): TopicDetail {
       join users u on u.id = t.userId
       join categories c on c.id = t.categoryId
      where t.id = ${id}
-  `).firstOrThrow("topic not found");
+  `.firstOrThrow("topic not found");
 }
 
 export function readSolution(topic: TopicDetail): SolutionSummary | null {
@@ -276,12 +274,12 @@ export function readSolution(topic: TopicDetail): SolutionSummary | null {
     return null;
   }
 
-  let row = sql<{ id: string; handle: string; body: string }>(`
+  let row = db.query<{ id: string; handle: string; body: string }>`
     select p.id, u.handle, p.body
       from posts p
       join users u on u.id = p.userId
      where p.id = ${topic.solutionPostId} and not p.hidden
-  `).first();
+  `.first();
 
   if (!row) {
     return null;
@@ -297,7 +295,7 @@ export function isFollowing(topicId: string): boolean {
     return false;
   }
 
-  return !sql(`select 1 from follows where topicId = ${topicId} and userId = ${userId}`).empty();
+  return !db.query`select 1 from follows where topicId = ${topicId} and userId = ${userId}`.empty();
 }
 
 /** @rpc */
@@ -311,7 +309,7 @@ export function setFollow(topicId: string, on: boolean): boolean {
   if (on) {
     follow(topicId, userId);
   } else {
-    sql(`delete from follows where topicId = ${topicId} and userId = ${userId}`);
+    db.query`delete from follows where topicId = ${topicId} and userId = ${userId}`;
   }
 
   return on;
@@ -320,7 +318,7 @@ export function setFollow(topicId: string, on: boolean): boolean {
 /** @rpc */
 export function setPinned(topicId: string, pinned: boolean): boolean {
   isModeratorOrThrow();
-  sql(`update topics set pinned = ${pinned} where id = ${topicId}`);
+  db.query`update topics set pinned = ${pinned} where id = ${topicId}`;
 
   return pinned;
 }
@@ -328,7 +326,7 @@ export function setPinned(topicId: string, pinned: boolean): boolean {
 /** @rpc */
 export function setLocked(topicId: string, locked: boolean): boolean {
   isModeratorOrThrow();
-  sql(`update topics set locked = ${locked} where id = ${topicId}`);
+  db.query`update topics set locked = ${locked} where id = ${topicId}`;
 
   return locked;
 }
@@ -337,29 +335,29 @@ export function setLocked(topicId: string, locked: boolean): boolean {
 export function moveTopic(topicId: string, categoryId: string): TopicDetail {
   isModeratorOrThrow();
 
-  let moved = sql(`
+  let moved = db.query`
     update topics set categoryId = ${categoryId}
      where id = ${topicId} and exists (select 1 from categories where id = ${categoryId})
     returning id
-  `).first();
+  `.first();
 
   if (!moved) {
     throw new ValidationError("no such category");
   }
 
   // A topic moved out of Help keeps its replies but loses its solution.
-  sql(`
+  db.query`
     update posts p set isSolution = false
       from topics t
       join categories c on c.id = t.categoryId
      where t.id = ${topicId} and p.topicId = t.id and p.isSolution and not c.allowsSolutions
-  `);
+  `;
 
-  sql(`
+  db.query`
     update topics t set solutionPostId = null
       from categories c
      where t.id = ${topicId} and c.id = t.categoryId and not c.allowsSolutions and t.solutionPostId is not null
-  `);
+  `;
 
   return readTopic(topicId);
 }

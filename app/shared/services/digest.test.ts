@@ -1,10 +1,10 @@
-import { test, assert, equal, sql } from "@elements/app";
+import { test, assert, equal, db } from "@elements/app";
 import { makeUser, makeTopic, makeReply, handleOf } from "./fixtures";
 import { buildDigest, sendDigest, membersWithNews } from "./digest";
 import DigestEmail from "#app/emails/digest";
 
 function follow(topicId: string, userId: string) {
-  sql(`insert into follows (topicId, userId) values (${topicId}, ${userId}) on conflict do nothing`);
+  db.query`insert into follows (topicId, userId) values (${topicId}, ${userId}) on conflict do nothing`;
 }
 
 test("digest", () => {
@@ -20,7 +20,7 @@ test("digest", () => {
     makeReply(other, bo, "Elsewhere.");
 
     let hidden = makeReply(topicId, bo, "spam");
-    sql(`update posts set hidden = true where id = ${hidden}`);
+    db.query`update posts set hidden = true where id = ${hidden}`;
 
     let digest = buildDigest(ann);
 

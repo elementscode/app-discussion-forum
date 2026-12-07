@@ -1,4 +1,4 @@
-import { test, assert, sql } from "@elements/app";
+import { test, assert, db } from "@elements/app";
 import { makeUser, makeTopic, makeReply } from "#app/shared/services/fixtures";
 import route from "./index";
 
@@ -49,7 +49,7 @@ test("topics", () => {
     let { topicId } = makeTopic(ann, "projects", "Popular build");
 
     // The list is capped and the seeded topics have likes; outrank them all.
-    sql(`update topics set likeCount = 1000000 where id = ${topicId}`);
+    db.query`update topics set likeCount = 1000000 where id = ${topicId}`;
 
     let html = render({ tab: "top" });
 

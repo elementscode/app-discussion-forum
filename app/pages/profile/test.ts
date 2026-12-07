@@ -1,4 +1,4 @@
-import { test, assert, sql } from "@elements/app";
+import { test, assert, db } from "@elements/app";
 import { makeUser, makeTopic, makeReply, handleOf } from "#app/shared/services/fixtures";
 import route from "./index";
 
@@ -6,7 +6,7 @@ test("profile", () => {
   test("shows the bio, topics and replies", () => {
     let ann = makeUser("ann");
     let bo = makeUser("bo");
-    sql(`update users set bio = 'I turn bowls.', location = 'Leeds' where id = ${ann}`);
+    db.query`update users set bio = 'I turn bowls.', location = 'Leeds' where id = ${ann}`;
     let { topicId } = makeTopic(bo, "projects", "Bo's bench");
     makeTopic(ann, "projects", "Ann's bowl");
     makeReply(topicId, ann, "Great vise.");

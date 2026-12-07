@@ -1,12 +1,12 @@
-import { test, assert, equal, session, sql } from "@elements/app";
+import { test, assert, equal, session, db } from "@elements/app";
 import { makeUser, makeTopic, makeReply, signInAs } from "#app/shared/services/fixtures";
 import { posts, postLikes, setLocked, setFollow, moveTopic, readTopic } from "./services";
 import route from "./index";
 
 function topicRow(topicId: string) {
-  return sql<{ replyCount: number; unanswered: boolean; solutionPostId: string | null; likeCount: number }>(`
+  return db.query<{ replyCount: number; unanswered: boolean; solutionPostId: string | null; likeCount: number }>`
     select replyCount, unanswered, solutionPostId, likeCount from topics where id = ${topicId}
-  `).firstOrThrow();
+  `.firstOrThrow();
 }
 
 test("topic", () => {
@@ -39,7 +39,7 @@ test("topic", () => {
     equal(t.replyCount, 1);
     equal(t.unanswered, false);
 
-    let followed = !sql(`select 1 from follows where topicId = ${topicId} and userId = ${bo}`).empty();
+    let followed = !db.query`select 1 from follows where topicId = ${topicId} and userId = ${bo}`.empty();
     assert(followed, "replying follows the topic");
   });
 
@@ -128,7 +128,7 @@ test("topic", () => {
     view.update({ ...view.get(second)!, isSolution: true });
     equal(topicRow(topicId).solutionPostId, second);
 
-    let flags = sql<{ id: string; isSolution: boolean }>(`select id, isSolution from posts where topicId = ${topicId} and isSolution`).all();
+    let flags = db.query<{ id: string; isSolution: boolean }>`select id, isSolution from posts where topicId = ${topicId} and isSolution`.all();
     equal(flags.length, 1);
     equal(flags[0].id, second);
   });
@@ -163,7 +163,7 @@ test("topic", () => {
     view.update({ ...view.get(reply)!, isSolution: true });
 
     signInAs(mod);
-    let moved = moveTopic(topicId, sql<{ id: string }>(`select id from categories where slug = 'projects'`).firstOrThrow().id);
+    let moved = moveTopic(topicId, db.query<{ id: string }>`select id from categories where slug = 'projects'`.firstOrThrow().id);
 
     equal(moved.categorySlug, "projects");
     equal(readTopic(topicId).solutionPostId, null);
@@ -218,7 +218,7 @@ test("topic", () => {
     let likes = postLikes.view({ topicId });
     likes.insert({ postId: firstPostId, userId: ann });
 
-    let like = sql<{ userId: string }>(`select userId from postLikes where postId = ${firstPostId}`).firstOrThrow();
+    let like = db.query<{ userId: string }>`select userId from postLikes where postId = ${firstPostId}`.firstOrThrow();
     equal(like.userId, bo, "the like belongs to the caller, whatever the payload said");
     equal(topicRow(topicId).likeCount, 1);
   });
@@ -231,10 +231,10 @@ test("topic", () => {
     signInAs(bo);
     setFollow(topicId, true);
     setFollow(topicId, true);
-    equal(sql<{ n: number }>(`select count(*)::int as n from follows where userId = ${bo}`).firstOrThrow().n, 1);
+    equal(db.query<{ n: number }>`select count(*)::int as n from follows where userId = ${bo}`.firstOrThrow().n, 1);
 
     setFollow(topicId, false);
-    equal(sql<{ n: number }>(`select count(*)::int as n from follows where userId = ${bo}`).firstOrThrow().n, 0);
+    equal(db.query<{ n: number }>`select count(*)::int as n from follows where userId = ${bo}`.firstOrThrow().n, 0);
 
     session.logout();
     let err7 = "";

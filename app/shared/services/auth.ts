@@ -1,4 +1,4 @@
-import { sql, session, AuthError, ForbiddenError, ValidationError } from "@elements/app";
+import { session, AuthError, ForbiddenError, ValidationError, db } from "@elements/app";
 
 export const MIN_PASSWORD = 8;
 
@@ -29,11 +29,11 @@ export function signin(login: string, password: string) {
     throw new AuthError("enter your email or handle and your password");
   }
 
-  let user = sql<Credentials>(`
+  let user = db.query<Credentials>`
     select id, handle, role from users
      where (email = ${key} or handle = ${key})
        and passwordHash = crypt(${password}, passwordHash)
-  `).first();
+  `.first();
 
   if (!user) {
     throw new AuthError("that login and password don't match");
@@ -50,13 +50,13 @@ export function signup(form: SignupForm) {
 
   if (!/^[a-z0-9][a-z0-9._-]{1,23}$/.test(handle)) {
     errors.handle = ["2 to 24 letters, numbers, dots, dashes or underscores"];
-  } else if (!sql(`select 1 from users where handle = ${handle}`).empty()) {
+  } else if (!db.query`select 1 from users where handle = ${handle}`.empty()) {
     errors.handle = ["that handle is taken"];
   }
 
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     errors.email = ["enter a valid email address"];
-  } else if (!sql(`select 1 from users where email = ${email}`).empty()) {
+  } else if (!db.query`select 1 from users where email = ${email}`.empty()) {
     errors.email = ["that email is already registered"];
   }
 
@@ -68,11 +68,11 @@ export function signup(form: SignupForm) {
     throw new ValidationError(errors);
   }
 
-  let user = sql<{ id: string }>(`
+  let user = db.query<{ id: string }>`
     insert into users (handle, email, passwordHash, displayName)
          values (${handle}, ${email}, crypt(${form.password}, genSalt('bf', 12)), ${handle})
       returning id
-  `).firstOrThrow();
+  `.firstOrThrow();
 
   session.login({ userId: user.id, userName: handle, role: "member" });
 }
@@ -89,7 +89,7 @@ export function isModerator(): boolean {
     return false;
   }
 
-  return !sql(`select 1 from users where id = ${userId} and role = 'moderator'`).empty();
+  return !db.query`select 1 from users where id = ${userId} and role = 'moderator'`.empty();
 }
 
 export function isModeratorOrThrow() {

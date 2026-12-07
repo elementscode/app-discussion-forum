@@ -1,4 +1,4 @@
-import { Request, Response, redirect, session, sql } from "@elements/app";
+import { Request, Response, redirect, session, db } from "@elements/app";
 import { loadChrome } from "#app/shared/services/forum";
 import html, { ProfileForm, Followed } from "./template";
 
@@ -9,21 +9,21 @@ export default function route(req: Request, res: Response) {
   }
 
   let userId = session.getOrThrow("userId");
-  let user = sql<ProfileForm & { email: string; avatar: string | null }>(`
+  let user = db.query<ProfileForm & { email: string; avatar: string | null }>`
     select u.displayName, u.location, u.bio, u.email,
            case when a.id is null then null else '/media/' || a.id || '/' || a.hash end as avatar
       from users u
       left join uploads a on a.id = u.avatarId
      where u.id = ${userId}
-  `).firstOrThrow();
+  `.firstOrThrow();
 
-  let follows = sql<Followed>(`
+  let follows = db.query<Followed>`
     select f.id, f.topicId, t.title, t.lastPostAt
       from follows f
       join topics t on t.id = f.topicId
      where f.userId = ${userId}
      order by t.lastPostAt desc
-  `).all();
+  `.all();
 
   return new html({
     chrome: loadChrome(),

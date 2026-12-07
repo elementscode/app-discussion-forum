@@ -1,5 +1,5 @@
 import "./style.css";
-import { sql, tx, session, redirect, ValidationError } from "@elements/app";
+import { session, redirect, ValidationError, db } from "@elements/app";
 import { Chrome, Category } from "#app/shared/services/forum";
 import { plainText } from "#app/shared/services/markdown";
 import { Layout } from "#app/shared/templates/layout";
@@ -50,7 +50,7 @@ export function createTopic(input: NewTopic): string {
     errors.body = ["say a little more in the post"];
   }
 
-  if (sql(`select 1 from categories where id = ${input.categoryId}`).empty()) {
+  if (db.query`select 1 from categories where id = ${input.categoryId}`.empty()) {
     errors.categoryId = ["pick a category"];
   }
 
@@ -58,19 +58,19 @@ export function createTopic(input: NewTopic): string {
     throw new ValidationError(errors);
   }
 
-  return tx(() => {
-    let topic = sql<{ id: string }>(`
+  return db.tx(() => {
+    let topic = db.query<{ id: string }>`
       insert into topics (categoryId, userId, title, excerpt)
            values (${input.categoryId}, ${userId}, ${title}, ${plainText(body)})
         returning id
-    `).firstOrThrow();
+    `.firstOrThrow();
 
-    sql(`
+    db.query`
       insert into posts (topicId, userId, body, isFirst)
            values (${topic.id}, ${userId}, ${body}, true)
-    `);
+    `;
 
-    sql(`insert into follows (topicId, userId) values (${topic.id}, ${userId})`);
+    db.query`insert into follows (topicId, userId) values (${topic.id}, ${userId})`;
 
     return topic.id;
   });

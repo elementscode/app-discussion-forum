@@ -1,4 +1,4 @@
-import { sql, email } from "@elements/app";
+import { email, db } from "@elements/app";
 import { plainText } from "#app/shared/services/markdown";
 import DigestEmail from "#app/emails/digest";
 
@@ -42,13 +42,13 @@ interface Row {
  * posts are left out.
  */
 export function buildDigest(userId: string): Digest {
-  let user = sql<{ email: string; handle: string; since: Date }>(`
+  let user = db.query<{ email: string; handle: string; since: Date }>`
     select email, handle, coalesce(lastDigestAt, now() - interval '1 day') as since
       from users
      where id = ${userId}
-  `).firstOrThrow("member not found");
+  `.firstOrThrow("member not found");
 
-  let rows = sql<Row>(`
+  let rows = db.query<Row>`
     select t.id as topicId, t.title, p.id as postId, u.handle, p.body, p.createdAt
       from follows f
       join topics t on t.id = f.topicId
@@ -60,7 +60,7 @@ export function buildDigest(userId: string): Digest {
        and not p.hidden
        and p.createdAt > ${user.since}
      order by t.lastPostAt desc, p.createdAt desc
-  `).all();
+  `.all();
 
   let topics: DigestTopic[] = [];
   let byId = new Map<string, DigestTopic>();
@@ -113,14 +113,14 @@ export function sendDigest(userId: string): Digest {
 
   // The newest reply sent, not the clock: the next digest starts exactly
   // where this one ended, so no reply is sent twice or skipped.
-  sql(`update users set lastDigestAt = ${digest.until} where id = ${userId}`);
+  db.query`update users set lastDigestAt = ${digest.until} where id = ${userId}`;
 
   return digest;
 }
 
 /** Members with at least one new reply waiting in a followed topic. */
 export function membersWithNews(): string[] {
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     select distinct u.id
       from users u
       join follows f on f.userId = u.id
@@ -129,5 +129,5 @@ export function membersWithNews(): string[] {
        and not p.isFirst
        and not p.hidden
        and p.createdAt > coalesce(u.lastDigestAt, now() - interval '1 day')
-  `).all().map((r) => r.id);
+  `.all().map((r) => r.id);
 }

@@ -1,12 +1,12 @@
-import { test, assert, equal, sql } from "@elements/app";
+import { test, assert, equal, db } from "@elements/app";
 import route, { safeNext } from "./index";
 
 test("signin", () => {
   test("lists the seeded demo accounts and their password", () => {
-    sql(`
+    db.query`
       insert into users (handle, email, passwordHash, displayName, role)
            values ('demo', 'demo@threadmoor.test', 'x', 'Demo Person', 'moderator')
-    `);
+    `;
 
     let html = (route({ params: {}, query: {} } as any, {} as any) as any).toHtml();
 
@@ -15,7 +15,7 @@ test("signin", () => {
   });
 
   test("with no demo accounts the panel is gone", () => {
-    sql(`delete from users where email like '%@threadmoor.test'`);
+    db.query`delete from users where email like '%@threadmoor.test'`;
 
     let html = (route({ params: {}, query: {} } as any, {} as any) as any).toHtml();
 

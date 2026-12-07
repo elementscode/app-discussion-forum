@@ -1,5 +1,5 @@
 import "./style.css";
-import { sql, session, File, ValidationError } from "@elements/app";
+import { session, File, ValidationError, db } from "@elements/app";
 import { Chrome } from "#app/shared/services/forum";
 import { storeImage, mediaUrl } from "#app/shared/services/media";
 import { sendDigest } from "#app/shared/services/digest";
@@ -53,11 +53,11 @@ export function saveProfile(form: ProfileForm) {
     throw new ValidationError(`keep your bio under ${MAX_BIO} characters`);
   }
 
-  sql(`
+  db.query`
     update users
        set displayName = ${displayName}, location = ${location}, bio = ${bio}
      where id = ${session.getOrThrow("userId")}
-  `);
+  `;
 }
 
 /** @rpc */
@@ -66,7 +66,7 @@ export function setAvatar(form: { avatar: File }): string {
 
   let image = storeImage(form.avatar);
 
-  sql(`update users set avatarId = ${image.id} where id = ${session.getOrThrow("userId")}`);
+  db.query`update users set avatarId = ${image.id} where id = ${session.getOrThrow("userId")}`;
 
   return mediaUrl(image);
 }
@@ -74,7 +74,7 @@ export function setAvatar(form: { avatar: File }): string {
 /** @rpc */
 export function unfollow(topicId: string) {
   session.isLoggedInOrThrow();
-  sql(`delete from follows where topicId = ${topicId} and userId = ${session.getOrThrow("userId")}`);
+  db.query`delete from follows where topicId = ${topicId} and userId = ${session.getOrThrow("userId")}`;
 }
 
 /**
