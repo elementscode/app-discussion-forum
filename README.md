@@ -1,12 +1,10 @@
 ![A discussion forum with a daily digest, built by Claude Code on Elements: a Help topic about blotchy stain on pine, with a photo, a solved banner, follow and moderator tools.](https://elements.dev/demos/01a0f3f6-d2c9-742c-b9f5-f4a6f72cf35a/poster?v=d255e151ed6f)
 
-# A discussion forum with a daily digest, built by Claude Code on Elements
+# Build your own discussion forum
 
-> Threadmoor is a full-stack app built with Claude Code on Elements.
+This repo is a finished discussion forum, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
 
-Topics with photos, quoted replies, likes, marked solutions, live topic lists, a daily digest and moderator tools.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0f3f6-d2c9-742c-b9f5-f4a6f72cf35a) has the prompt that built this app.
+Topics with photos, quoted replies, likes, marked solutions, live topic lists, a daily digest and moderator tools. The [demo page](https://elements.dev/demos/01a0f3f6-d2c9-742c-b9f5-f4a6f72cf35a) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
