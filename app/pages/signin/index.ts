@@ -26,7 +26,7 @@ export default function route(req: Request, res: Response) {
            u.role = 'moderator' as isModerator
       from users u
       left join uploads a on a.id = u.avatarId
-     where u.email like '%@threadmoor.test'
+     where u.email like '%@example.com'
      order by u.role desc, u.createdAt
   `.all();
 

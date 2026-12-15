@@ -5,17 +5,17 @@ test("signin", () => {
   test("lists the seeded demo accounts and their password", () => {
     db.query`
       insert into users (handle, email, passwordHash, displayName, role)
-           values ('demo', 'demo@threadmoor.test', 'x', 'Demo Person', 'moderator')
+           values ('demo', 'demo@example.com', 'x', 'Demo Person', 'moderator')
     `;
 
     let html = (route({ params: {}, query: {} } as any, {} as any) as any).toHtml();
 
-    assert(html.includes("demo@threadmoor.test"));
+    assert(html.includes("demo@example.com"));
     assert(html.includes("sawdust123"));
   });
 
   test("with no demo accounts the panel is gone", () => {
-    db.query`delete from users where email like '%@threadmoor.test'`;
+    db.query`delete from users where email like '%@example.com'`;
 
     let html = (route({ params: {}, query: {} } as any, {} as any) as any).toHtml();
 

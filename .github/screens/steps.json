@@ -1,7 +1,6 @@
 {
-  "base": "http://localhost:4151",
-  "out": "/Users/cmather/elements/projects/demos/_shots/discussion-forum",
-  "debugPort": 9451,
+  "base": "http://localhost:4000",
+  "out": ".github/screens",
   "steps": [
     {
       "goto": "/signin"
@@ -11,7 +10,7 @@
     },
     {
       "type": "input[name=login]",
-      "text": "marta@threadmoor.test"
+      "text": "marta@example.com"
     },
     {
       "type": "input[name=password]",
