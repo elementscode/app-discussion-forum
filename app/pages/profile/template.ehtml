@@ -6,7 +6,7 @@ import { timeAgo } from "#app/shared/services/format";
 import { Layout } from "#app/shared/templates/layout";
 import { Avatar } from "@elements/ui/avatar";
 import { TopicItem } from "#app/shared/templates/topic-item";
-import { Button } from "@elements/ui/button";
+import { ButtonLink } from "@elements/ui/button";
 import { Empty } from "@elements/ui/empty";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 
@@ -48,11 +48,11 @@ export interface RecentReply {
       <div class="page-shell profile-shell">
         <div class="stack is-xl">
           <div class="profile-head">
-            <Avatar src={profile.avatar ?? ""} alt={profile.handle} attrs={{ style: "--avatar-size: 6rem" }} />
+            <Avatar src={profile.avatar ?? ""} alt={profile.handle} style="--avatar-size: 6rem" />
             <div class="stack is-sm" style="flex: 1">
               <div class="row" style="justify-content: space-between; flex-wrap: wrap; gap: var(--space-3)">
                 <h1>{profile.displayName || profile.handle}</h1>
-                <Button e:if={chrome.me?.id === profile.id} size="sm" href="/settings">Edit profile</Button>
+                <ButtonLink e:if={chrome.me?.id === profile.id} size="sm" href="/settings">Edit profile</ButtonLink>
               </div>
               <div class="profile-meta cluster is-sm">
                 <span>@{profile.handle}</span>

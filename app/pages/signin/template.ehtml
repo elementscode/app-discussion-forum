@@ -78,7 +78,7 @@ function onDemoClick(form: SigninForm, demo: DemoLogin, next: string) {
                          value={form.login}
                          placeholder="you@example.com"
                          required
-                         attrs={{ id: "login", autocomplete: "username", autocapitalize: "none", spellcheck: "false" }} />
+                         id="login" autocomplete="username" autocapitalize="none" spellcheck="false" />
                 </Field>
 
                 <Field label="Password" reserveError={false}>
@@ -86,7 +86,7 @@ function onDemoClick(form: SigninForm, demo: DemoLogin, next: string) {
                          type="password"
                          value={form.password}
                          required
-                         attrs={{ id: "password", autocomplete: "current-password" }} />
+                         id="password" autocomplete="current-password" />
                 </Field>
 
                 <Button type="submit" variant="primary" block loading={form.busy}>Sign in</Button>

@@ -7,7 +7,7 @@ import { timeAgo, fullDate, plural } from "#app/shared/services/format";
 import { Layout } from "#app/shared/templates/layout";
 import { Avatar } from "@elements/ui/avatar";
 import { MarkdownEditor, Draft } from "#app/shared/templates/markdown-editor";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Toggle } from "@elements/ui/toggle";
 import { Alert, AlertDescription } from "@elements/ui/alert";
 import { Card, CardContent } from "@elements/ui/card";
@@ -236,7 +236,7 @@ function canSolve(topic: TopicDetail, post: PostRow, me: Me | null): boolean {
                 pressed={!!myLike(likes, post.id, me)}
                 disabled={me?.id === post.userId}
                 class={myLike(likes, post.id, me) ? "is-liked" : ""}
-                attrs={{ title: me?.id === post.userId ? "Your post" : "Like" }}
+                title={me?.id === post.userId ? "Your post" : "Like"}
                 onPressedChange={(_, details) => { details.cancel(); onLike(likes, post, me); }}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 14s-5.5-3.3-5.5-7.4A3 3 0 0 1 8 4.4a3 3 0 0 1 5.5 2.2C13.5 10.7 8 14 8 14z"
@@ -344,7 +344,7 @@ function canSolve(topic: TopicDetail, post: PostRow, me: Me | null): boolean {
               <NativeSelect size="sm"
                             value={state.moveTo}
                             onchange={() => onMove(topic, state)}
-                            attrs={{ "aria-label": "Move to category" }}>
+                            aria-label="Move to category">
                 <option e:for={c of chrome.categories} value={c.id}>{c.id === topic.categoryId ? `In ${c.name}` : `Move to ${c.name}`}</option>
               </NativeSelect>
             </div>
@@ -380,7 +380,7 @@ function canSolve(topic: TopicDetail, post: PostRow, me: Me | null): boolean {
           <Card e:if={!chrome.me} size="sm">
             <CardContent class="row topic-signin">
               <span>Sign in to reply, like posts and follow this topic.</span>
-              <Button variant="primary" href={`/signin?next=/t/${topic.id}`}>Sign in to reply</Button>
+              <ButtonLink variant="primary" href={`/signin?next=/t/${topic.id}`}>Sign in to reply</ButtonLink>
             </CardContent>
           </Card>
 

@@ -4,7 +4,7 @@ import { Chrome, Category } from "#app/shared/services/forum";
 import { plainText } from "#app/shared/services/markdown";
 import { Layout } from "#app/shared/templates/layout";
 import { MarkdownEditor, Draft } from "#app/shared/templates/markdown-editor";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Card, CardContent } from "@elements/ui/card";
 import { Field, FieldLabel, FieldContent, FieldTitle, FieldDescription, FieldSet, FieldLegend } from "@elements/ui/field";
 import { Input } from "@elements/ui/input";
@@ -127,7 +127,7 @@ function onSubmit(form: Form) {
 
           <FieldSet>
             <FieldLegend variant="label">Category</FieldLegend>
-            <RadioGroup value={form.categoryId} class="new-topic-cats" attrs={{ "aria-label": "Category" }}>
+            <RadioGroup value={form.categoryId} class="new-topic-cats" aria-label="Category">
               <FieldLabel e:for={c of chrome.categories}>
                 <Field orientation="horizontal" reserveError={false}>
                   <RadioGroupItem value={c.id} />
@@ -145,7 +145,7 @@ function onSubmit(form: Form) {
                    size="lg"
                    placeholder="What are you making, or what's got you stuck?"
                    required
-                   attrs={{ id: "title", maxlength: MAX_TITLE }} />
+                   id="title" maxlength={MAX_TITLE} />
           </Field>
 
           <Card size="sm">
@@ -156,7 +156,7 @@ function onSubmit(form: Form) {
                               tall={true}
                               placeholder="Describe the project or the problem. Add photos: a picture of the joint beats a paragraph about it.">
                 <div class="row" style="gap: var(--space-2)">
-                  <Button href="/" variant="ghost">Cancel</Button>
+                  <ButtonLink href="/" variant="ghost">Cancel</ButtonLink>
                   <Button type="submit" variant="primary" loading={form.busy} disabled={form.uploading}>Post topic</Button>
                 </div>
               </MarkdownEditor>

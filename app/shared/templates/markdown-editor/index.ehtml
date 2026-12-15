@@ -60,7 +60,7 @@ function onPickImages(e: Event, draft: Draft) {
     <slot name="above"></slot>
 
     <TabsContent value="write">
-      <Textarea value={draft.body} rows={tall ? 10 : 6} placeholder={placeholder} attrs={{ id }} />
+      <Textarea value={draft.body} rows={tall ? 10 : 6} placeholder={placeholder} {id} />
     </TabsContent>
     <TabsContent value="preview">
       <div class="md-editor-preview prose">
