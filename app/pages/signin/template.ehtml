@@ -56,7 +56,7 @@ function onDemoClick(form: SigninForm, demo: DemoLogin, next: string) {
   private form: SigninForm = { login: "", password: "", error: "", busy: false },
 )>
   <head>
-    <title>Sign in · threadmoor</title>
+    <title>Sign in · Discussion Forum</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

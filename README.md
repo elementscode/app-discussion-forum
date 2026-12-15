@@ -1,89 +1,33 @@
-![A discussion forum with a daily digest, built by Claude Code on Elements: a Help topic about blotchy stain on pine, with a photo, a solved banner, follow and moderator tools.](https://elements.dev/demos/01a0f3f6-d2c9-742c-b9f5-f4a6f72cf35a/poster?v=d255e151ed6f)
+![Discussion Forum: The front page with the pinned welcome topic, the most recently active topics, the category list and the Latest, Top this month and Unanswered tabs.](.github/discussion-forum.png)
 
-# Build your own discussion forum
+# Discussion Forum
 
-This repo is a finished discussion forum, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
+An open source discussion forum for a community of hobbyists, with topics in categories, replies with photos, marked solutions and a daily email digest. Use the discussion forum as it is, or ask an AI agent such as Claude Code for each change your community needs.
 
-Topics with photos, quoted replies, likes, marked solutions, live topic lists, a daily digest and moderator tools. The [demo page](https://elements.dev/demos/01a0f3f6-d2c9-742c-b9f5-f4a6f72cf35a) has the prompt that built this app. The source is MIT licensed.
+**[Run the discussion forum on your machine](https://elements.dev/apps/discussion-forum)**
 
-## Run it on your machine
+The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started. Need help? Write to hello@elements.dev.
 
-Use a terminal or VS Code. Both end with your own copy of this app running.
+## Features
 
-### Terminal
+- **Categories.** Topics belong to a category such as Projects, Tools, Finishing or Help. Each category has its own page with the latest, top and unanswered topics.
+- **Topics and replies.** A member starts a topic and others reply. A reply can quote an earlier post, and posts are written in markdown.
+- **Photos.** A member uploads photos in a post, and the editor adds each photo to the post as markdown.
+- **Likes and solutions.** Members like posts. In the Help category the person who asked, or a moderator, marks the reply that solved the problem, and the topic shows a Solved banner.
+- **Daily digest.** Each morning at 8am a member receives one email listing the new replies in the topics the member follows. A member follows a topic by starting it or replying to it.
+- **Moderation.** A moderator pins a topic, locks it, moves it to another category and hides a post.
 
-Paste this into a terminal. It installs Elements, creates your copy of this app and starts it.
+## Elements
 
-macOS and Linux:
+You continue building the discussion forum with your own AI agent and the Elements tooling.
 
-```bash
-curl -fsSL "https://elements.dev/install?create=threadmoor&scaffold=demo-threadmoor" | sh
-```
+Elements is a build server, full stack framework, Postgres database and deployment, engineered as one system. This discussion forum is built with these parts of Elements:
 
-Windows, in PowerShell:
+- **Live tables.** Topic lists, posts and likes update on every open copy of a page when a member posts, replies or likes.
+- **Sign-in and sessions.** Member and moderator accounts. A signed-in member can post, and only a moderator can pin, lock or move a topic.
+- **Jobs and cron.** A cron line runs a job at 8am that queues one digest email job for each member with new replies.
+- **Email.** The daily digest email lists the new replies in the topics a member follows.
+- **RPC functions.** The browser calls server functions directly, such as the functions that follow a topic or pin it.
+- **File uploads.** Members upload photos for posts and an avatar for the profile.
 
-```powershell
-irm "https://elements.dev/install.ps1?create=threadmoor&scaffold=demo-threadmoor" | iex
-```
-
-If Elements is already installed:
-
-```bash
-elements create threadmoor -scaffold=elementscode/demo-threadmoor
-cd threadmoor
-elements start
-```
-
-### VS Code
-
-**1. Install Elements.** In VS Code, choose Terminal › New Terminal from the menu, paste the command for your system and press Enter.
-
-macOS and Linux:
-
-```bash
-curl -fsSL https://elements.dev/install | sh
-```
-
-Windows:
-
-```powershell
-irm https://elements.dev/install.ps1 | iex
-```
-
-**2. Create your copy of this app.** Still in VS Code, open the command palette (Shift+Command+P on a Mac, Ctrl+Shift+P on Windows and Linux), type `new app`, select **Elements: New App** and press Enter. Paste this into the name box and press Enter:
-
-```text
-threadmoor -scaffold=elementscode/demo-threadmoor
-```
-
-Your copy of this app opens in VS Code with a terminal and Claude Code on the left.
-
-**3. Start your app.** Paste this into that VS Code terminal and press Enter:
-
-```bash
-elements start
-```
-
-Your app opens in VS Code's browser.
-
-The [getting started guide](https://elements.dev/start) shows each step with screenshots. Need help? Write to hello@elements.dev.
-
-## How it's built
-
-Threadmoor needed topic lists that update as people post, replies that land on every open copy of a thread, image uploads, a daily email digest and moderator controls. Each of those is a part of Elements, so the agent spent its 30 minutes on the forum itself.
-
-- **Live topic lists.** Topics are a LiveTable opened on the front page, per category, on the unanswered tab and on the pinned strip, 25 at a time. A database trigger announces each new topic and fresh reply, so every open list moves as the forum does.
-
-- **Live threads.** Posts and likes are LiveTables. A reply, with its quote, appears on every open copy of the topic, and marking a solution or hiding a post updates every screen, the previous solution included.
-
-- **Moderation as function calls.** Moderators pin, lock and move topics with `@rpc` functions, each checked against the signed-in user's role.
-
-- **Image uploads.** The editor uploads photos through an rpc that returns the markdown to embed them, and a route serves each image under its content hash.
-
-- **A daily digest.** One cron line runs a job each morning that queues an email for every member with new replies in the topics they follow, one job per member so each retries on its own.
-
-- **Data from SQL files.** Three migrations define the forum, add four categories with solutions turned on for Help, and seed nine members, thirty topics, replies, likes, avatars and woodworking photos.
-
-## Why Elements
-
-Elements is an integrated full-stack app framework and a project server. The project server checks the agent's work as it builds: it type-checks the server and browser code, analyzes the program, applies migrations and runs the tests, then reports the results to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.
+The build server checks the agent's work as the agent builds: it type checks the server and browser code, applies migrations and reports each error to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.

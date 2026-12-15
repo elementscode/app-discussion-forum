@@ -40,7 +40,7 @@ export interface RecentReply {
   replies: RecentReply[],
 )>
   <head>
-    <title>{profile.displayName || profile.handle} (@{profile.handle}) · threadmoor</title>
+    <title>{profile.displayName || profile.handle} (@{profile.handle}) · Discussion Forum</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

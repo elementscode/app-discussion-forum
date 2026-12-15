@@ -48,7 +48,7 @@ function onSubmit(state: SignupState) {
   },
 )>
   <head>
-    <title>Join · threadmoor</title>
+    <title>Join · Discussion Forum</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>
@@ -59,7 +59,7 @@ function onSubmit(state: SignupState) {
             <CardContent>
               <form class="stack is-md" onsubmit={() => onSubmit(state)}>
                 <div class="stack is-xs">
-                  <h1>Join threadmoor</h1>
+                  <h1>Join Discussion Forum</h1>
                   <p class="auth-alt">Post your projects, ask questions, follow the topics you care about.</p>
                 </div>
 

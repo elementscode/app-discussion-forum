@@ -296,7 +296,7 @@ function canSolve(topic: TopicDetail, post: PostRow, me: Me | null): boolean {
   private composer: Composer = { body: "", quote: null, preview: false, uploading: false, error: "" },
 )>
   <head>
-    <title>{topic.title} · threadmoor</title>
+    <title>{topic.title} · Discussion Forum</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

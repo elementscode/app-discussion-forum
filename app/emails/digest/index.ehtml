@@ -9,7 +9,7 @@ import { Digest } from "#app/shared/services/digest";
 <html (digest: Digest)>
   <body class="email digest">
     <div class="email-wrap">
-      <p class="digest-brand">threadmoor</p>
+      <p class="digest-brand">Discussion Forum</p>
       <h1>New replies in topics you follow</h1>
       <p>Hi {digest.handle}, here's what happened since your last digest.</p>
 
@@ -25,7 +25,7 @@ import { Digest } from "#app/shared/services/digest";
       </div>
 
       <div class="email-footer">
-        <p>You get this because you follow these topics on threadmoor. <a href="/settings">Manage what you follow</a>.</p>
+        <p>You get this because you follow these topics on Discussion Forum. <a href="/settings">Manage what you follow</a>.</p>
       </div>
     </div>
   </body>

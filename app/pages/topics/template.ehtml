@@ -67,7 +67,7 @@ function emptyText(tab: Tab): string {
 function pageTitle(category: Category | null, tab: Tab): string {
   let label = tab === "top" ? "Top this month" : tab === "unanswered" ? "Unanswered" : "Latest";
 
-  return category ? `${category.name} · ${label} · threadmoor` : `${label} · threadmoor`;
+  return category ? `${category.name} · ${label} · Discussion Forum` : `${label} · Discussion Forum`;
 }
 
 <html lang="en" class="page-topics" (
@@ -81,7 +81,7 @@ function pageTitle(category: Category | null, tab: Tab): string {
 )>
   <head>
     <title>{pageTitle(category, tab)}</title>
-    <meta name="description" content="threadmoor is a discussion forum for woodworkers: projects, tools, finishing and help.">
+    <meta name="description" content="Discussion Forum is a discussion forum for woodworkers: projects, tools, finishing and help.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>

@@ -1,0 +1,86 @@
+{
+  "app": "threadmoor",
+  "slug": "discussion-forum",
+  "name": "Discussion Forum",
+  "kind": "discussion forum",
+  "lede": "An open source discussion forum for a community of hobbyists, with topics in categories, replies with photos, marked solutions and a daily email digest. You customize the discussion forum with your AI agent as your community's needs change.",
+  "features": [
+    {
+      "title": "Categories",
+      "text": "Topics belong to a category such as Projects, Tools, Finishing or Help. Each category has its own page with the latest, top and unanswered topics."
+    },
+    {
+      "title": "Topics and replies",
+      "text": "A member starts a topic and others reply. A reply can quote an earlier post, and posts are written in markdown."
+    },
+    {
+      "title": "Photos",
+      "text": "A member uploads photos in a post, and the editor adds each photo to the post as markdown."
+    },
+    {
+      "title": "Likes and solutions",
+      "text": "Members like posts. In the Help category the person who asked, or a moderator, marks the reply that solved the problem, and the topic shows a Solved banner."
+    },
+    {
+      "title": "Daily digest",
+      "text": "Each morning at 8am a member receives one email listing the new replies in the topics the member follows. A member follows a topic by starting it or replying to it."
+    },
+    {
+      "title": "Moderation",
+      "text": "A moderator pins a topic, locks it, moves it to another category and hides a post."
+    }
+  ],
+  "shots": [
+    {
+      "key": "latest",
+      "label": "Latest topics",
+      "text": "The front page with the pinned welcome topic, the most recently active topics, the category list and the Latest, Top this month and Unanswered tabs."
+    },
+    {
+      "key": "solved-topic",
+      "label": "Solved topic",
+      "text": "A Help topic with a photo, the Solved banner quoting the answer, the follow button and the moderator buttons to pin, lock and move the topic."
+    },
+    {
+      "key": "project-topic",
+      "label": "Project topic",
+      "text": "A Projects topic with the opening post, its photo and the replies below."
+    },
+    {
+      "key": "category",
+      "label": "Category",
+      "text": "The Finishing category with its topics, their reply counts and likes, and the list of all four categories."
+    }
+  ],
+  "requests": [
+    "Let members send private messages to each other.",
+    "Add a search box that finds topics by their title and the text of their posts.",
+    "Email me when someone replies to a post I wrote, as well as the daily digest."
+  ],
+  "parts": [
+    {
+      "title": "Live tables",
+      "text": "Topic lists, posts and likes update on every open copy of a page when a member posts, replies or likes."
+    },
+    {
+      "title": "Sign-in and sessions",
+      "text": "Member and moderator accounts. A signed-in member can post, and only a moderator can pin, lock or move a topic."
+    },
+    {
+      "title": "Jobs and cron",
+      "text": "A cron line runs a job at 8am that queues one digest email job for each member with new replies."
+    },
+    {
+      "title": "Email",
+      "text": "The daily digest email lists the new replies in the topics a member follows."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The browser calls server functions directly, such as the functions that follow a topic or pin it."
+    },
+    {
+      "title": "File uploads",
+      "text": "Members upload photos for posts and an avatar for the profile."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "base": "http://localhost:4151",
+  "out": "/Users/cmather/elements/projects/demos/_shots/discussion-forum",
+  "debugPort": 9451,
+  "steps": [
+    {
+      "goto": "/signin"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "type": "input[name=login]",
+      "text": "marta@threadmoor.test"
+    },
+    {
+      "type": "input[name=password]",
+      "text": "sawdust123"
+    },
+    {
+      "click": "button[type=submit]"
+    },
+    {
+      "wait": 2000
+    },
+    {
+      "goto": "/"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "latest"
+    },
+    {
+      "goto": "/t/1cac0d48-8e13-430d-868f-ffa6b75106e5"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "solved-topic"
+    },
+    {
+      "goto": "/t/1cba5d73-bfe2-49d7-bf9c-38d9789ee432"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "project-topic"
+    },
+    {
+      "goto": "/c/finishing"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "shot": "category"
+    }
+  ]
+}

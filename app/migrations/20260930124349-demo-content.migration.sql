@@ -49,10 +49,10 @@ update uploads set userId = 'e36648ad-ae34-420b-8177-6eff2bb3ad5b' where id = '7
 update uploads set userId = '62531dae-f44b-4748-a0d9-0bada8b21385' where id = 'cd2de2be-5987-419b-98c8-0e65c06c5a94';
 update uploads set userId = '3916339e-7bd6-43db-a5eb-5f518f9fc522' where id = '10fc79fd-d721-4d49-a36d-74e4695b8631';
 insert into topics (id, categoryId, userId, title, excerpt, pinned, locked, createdAt, lastPostAt)
-     select '8229bac1-5be2-45be-b7b2-2041dce2a560', id, '0f42ea3b-28d9-46ec-8aaa-7d8f615308b3', 'Welcome to threadmoor: read this first', 'Welcome in. threadmoor is a place to show your work, ask questions, and argue politely about finishes. A few things that keep it pleasant: Post photos. A picture of the joint is worth ten paragraphs about it. Help topics', true, false, now() - interval '5011200 seconds', now() - interval '5011200 seconds'
+     select '8229bac1-5be2-45be-b7b2-2041dce2a560', id, '0f42ea3b-28d9-46ec-8aaa-7d8f615308b3', 'Welcome to the forum: read this first', 'Welcome in. This forum is a place to show your work, ask questions, and argue politely about finishes. A few things that keep it pleasant: Post photos. A picture of the joint is worth ten paragraphs about it. Help topics', true, false, now() - interval '5011200 seconds', now() - interval '5011200 seconds'
        from categories where slug = 'projects';
 insert into posts (id, topicId, userId, body, isFirst, createdAt)
-     values ('0f8b74f1-4a54-4192-be71-9fb536f9c5f0', '8229bac1-5be2-45be-b7b2-2041dce2a560', '0f42ea3b-28d9-46ec-8aaa-7d8f615308b3', 'Welcome in. threadmoor is a place to show your work, ask questions, and argue politely about finishes.
+     values ('0f8b74f1-4a54-4192-be71-9fb536f9c5f0', '8229bac1-5be2-45be-b7b2-2041dce2a560', '0f42ea3b-28d9-46ec-8aaa-7d8f615308b3', 'Welcome in. This forum is a place to show your work, ask questions, and argue politely about finishes.
 
 A few things that keep it pleasant:
 

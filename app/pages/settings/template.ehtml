@@ -167,7 +167,7 @@ function onDigest(state: State) {
   },
 )>
   <head>
-    <title>Settings · threadmoor</title>
+    <title>Settings · Discussion Forum</title>
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>
@@ -182,7 +182,7 @@ function onDigest(state: State) {
           <Alert e:if={welcome}
                  variant="accent"
                  role="none"
-                 title={`Welcome to threadmoor, ${chrome.me?.handle}`}
+                 title={`Welcome to Discussion Forum, ${chrome.me?.handle}`}
                  description="Add a photo and a line about your shop so people know who they're talking to." />
 
           <Card title="Profile" level={2} size="sm">

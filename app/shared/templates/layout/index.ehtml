@@ -17,10 +17,10 @@ function onSignout() {
       <div class="tm-header-inner">
         <a href="/" class="tm-brand">
           <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-            <rect x="1" y="1" width="26" height="26" rx="7" fill="currentColor"/>
-            <path d="M6 9.5c4.5-2.2 11.5-2.2 16 0M6 14c4.5-2.2 11.5-2.2 16 0M6 18.5c4.5-2.2 11.5-2.2 16 0" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.92"/>
+            <rect width="28" height="28" rx="5.25" fill="currentColor"/>
+            <path d="M11.1 7.7 L17.6 14 L11.1 20.3" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
           </svg>
-          threadmoor
+          Discussion Forum
         </a>
 
         <nav class="tm-cats cluster is-xs" aria-label="Categories">
@@ -65,7 +65,7 @@ function onSignout() {
 
     <footer class="tm-footer">
       <div class="tm-footer-inner cluster">
-        <span>threadmoor, a woodworking community</span>
+        <span>Discussion Forum, a woodworking community</span>
         <nav class="cluster is-md">
           <a class="link-muted" href="/">Latest</a>
           <a class="link-muted" href="/top">Top</a>

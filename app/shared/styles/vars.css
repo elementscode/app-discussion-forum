@@ -1,17 +1,17 @@
 @layer tokens {
   :root {
-    /* Brand: an oiled-cherry amber. */
-    --brand-50: oklch(0.975 0.014 55);
-    --brand-100: oklch(0.945 0.032 55);
-    --brand-200: oklch(0.890 0.062 55);
-    --brand-300: oklch(0.815 0.100 55);
-    --brand-400: oklch(0.720 0.135 52);
-    --brand-500: oklch(0.625 0.150 48);
-    --brand-600: oklch(0.545 0.140 45);
-    --brand-700: oklch(0.455 0.118 43);
-    --brand-800: oklch(0.360 0.090 42);
-    --brand-900: oklch(0.265 0.062 42);
-    --brand-950: oklch(0.180 0.040 42);
+    /* Brand: the Elements blue. */
+    --brand-50: oklch(0.975 0.014 257);
+    --brand-100: oklch(0.945 0.032 257);
+    --brand-200: oklch(0.890 0.062 257);
+    --brand-300: oklch(0.815 0.100 257);
+    --brand-400: oklch(0.720 0.135 257);
+    --brand-500: oklch(0.625 0.150 257);
+    --brand-600: oklch(0.545 0.140 257);
+    --brand-700: oklch(0.455 0.118 257);
+    --brand-800: oklch(0.360 0.090 257);
+    --brand-900: oklch(0.265 0.062 257);
+    --brand-950: oklch(0.180 0.040 257);
     --accent: var(--brand-600);
     --accent-deep: var(--brand-700);
     --accent-soft: var(--brand-50);
