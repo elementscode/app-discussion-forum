@@ -1,9 +1,9 @@
 import "./style.css";
 import { LiveView } from "@elements/app";
 import { Badge } from "@elements/ui/badge";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@elements/ui/tabs";
+import { Tabs, TabsList, TabsTriggerLink, TabsContent } from "@elements/ui/tabs";
 import { Empty } from "@elements/ui/empty";
-import { Button } from "@elements/ui/button";
+import { ButtonLink } from "@elements/ui/button";
 import { Chrome, Category } from "#app/shared/services/forum";
 import { TopicRow } from "#app/shared/services/topics";
 import { Layout } from "#app/shared/templates/layout";
@@ -101,18 +101,18 @@ function pageTitle(category: Category | null, tab: Tab): string {
                 <p class="lede">Show your work, compare tools, argue about finishes, and get unstuck.</p>
               </div>
 
-              <Button e:if={chrome.me}
+              <ButtonLink e:if={chrome.me}
                       variant="primary"
                       href={category ? `/new?category=${category.slug}` : "/new"}>
                 New topic
-              </Button>
+              </ButtonLink>
             </div>
 
             <Tabs value={tab} activation="manual">
               <TabsList label="Topic lists">
-                <TabsTrigger value="latest" href={tabHref(category, "latest")}>Latest</TabsTrigger>
-                <TabsTrigger value="top" href={tabHref(category, "top")}>Top this month</TabsTrigger>
-                <TabsTrigger value="unanswered" href={tabHref(category, "unanswered")}>Unanswered</TabsTrigger>
+                <TabsTriggerLink value="latest" href={tabHref(category, "latest")}>Latest</TabsTriggerLink>
+                <TabsTriggerLink value="top" href={tabHref(category, "top")}>Top this month</TabsTriggerLink>
+                <TabsTriggerLink value="unanswered" href={tabHref(category, "unanswered")}>Unanswered</TabsTriggerLink>
               </TabsList>
 
               <TabsContent value={tab} class="stack is-md">

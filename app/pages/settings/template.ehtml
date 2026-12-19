@@ -7,7 +7,7 @@ import { timeAgo } from "#app/shared/services/format";
 import { Layout } from "#app/shared/templates/layout";
 import { Avatar } from "@elements/ui/avatar";
 import { Alert } from "@elements/ui/alert";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Card, CardContent, CardFooter } from "@elements/ui/card";
 import { Empty } from "@elements/ui/empty";
 import { Field } from "@elements/ui/field";
@@ -188,7 +188,7 @@ function onDigest(state: State) {
           <Card title="Profile" level={2} size="sm">
             <CardContent class="stack is-md">
               <div class="settings-avatar row">
-                <Avatar src={state.avatar ?? ""} alt={chrome.me?.handle ?? ""} attrs={{ style: "--avatar-size: 6rem" }} />
+                <Avatar src={state.avatar ?? ""} alt={chrome.me?.handle ?? ""} style="--avatar-size: 6rem" />
                 <div>
                   <label class={["button is-sm file-button", state.uploading && "is-loading"]}>
                     {state.avatar ? "Change avatar" : "Upload avatar"}
@@ -200,21 +200,21 @@ function onDigest(state: State) {
 
               <form class="stack is-md" onsubmit={() => onSave(state)}>
                 <Field label="Name" reserveError={false}>
-                  <Input value={state.form.displayName} placeholder="How your name shows on posts" attrs={{ id: "displayName", maxlength: 60 }} />
+                  <Input value={state.form.displayName} placeholder="How your name shows on posts" id="displayName" maxlength={60} />
                 </Field>
 
                 <Field label="Location" reserveError={false}>
-                  <Input value={state.form.location} placeholder="Town, region" attrs={{ id: "location", maxlength: 60 }} />
+                  <Input value={state.form.location} placeholder="Town, region" id="location" maxlength={60} />
                 </Field>
 
                 <Field label="Bio" reserveError={false} description={`${state.form.bio.length} / ${MAX_BIO}`}>
-                  <Textarea value={state.form.bio} maxlength={MAX_BIO} placeholder="What do you build? What's in your shop?" attrs={{ id: "bio" }} />
+                  <Textarea value={state.form.bio} maxlength={MAX_BIO} placeholder="What do you build? What's in your shop?" id="bio" />
                 </Field>
 
                 <Alert e:if={state.error} variant="danger" description={state.error} />
 
                 <div class="row settings-actions">
-                  <Button href={`/u/${chrome.me?.handle}`} variant="ghost">View profile</Button>
+                  <ButtonLink href={`/u/${chrome.me?.handle}`} variant="ghost">View profile</ButtonLink>
                   <Button type="submit" variant="primary" loading={state.saving}>Save profile</Button>
                 </div>
               </form>

@@ -3,7 +3,7 @@ import { redirect } from "@elements/app";
 import { Chrome } from "#app/shared/services/forum";
 import { signout } from "#app/shared/services/auth";
 import { Avatar } from "@elements/ui/avatar";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Toaster } from "@elements/ui/toast";
 
 function onSignout() {
@@ -34,12 +34,12 @@ function onSignout() {
         </nav>
 
         <div e:if={chrome.me} class="tm-user row">
-          <Button href="/new" variant="primary" size="sm" label="New topic">
+          <ButtonLink href="/new" variant="primary" size="sm" label="New topic">
             <svg class="tm-icon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
             <span class="tm-label">New topic</span>
-          </Button>
+          </ButtonLink>
           <a class="tm-me" href={`/u/${chrome.me!.handle}`}>
             <Avatar src={chrome.me!.avatar ?? ""} alt={chrome.me!.handle} size="sm" />
             <span class="tm-me-name">{chrome.me!.handle}</span>
@@ -53,8 +53,8 @@ function onSignout() {
         </div>
 
         <div e:else class="tm-user row">
-          <Button href="/signin" variant="ghost" size="sm">Sign in</Button>
-          <Button href="/signup" variant="primary" size="sm">Join</Button>
+          <ButtonLink href="/signin" variant="ghost" size="sm">Sign in</ButtonLink>
+          <ButtonLink href="/signup" variant="primary" size="sm">Join</ButtonLink>
         </div>
       </div>
     </header>
